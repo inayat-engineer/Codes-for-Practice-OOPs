@@ -245,7 +245,7 @@ user = input("Enter a string: ")
 
 unique_char = set()
 
-# Step 1: Loop chalayen
+# Step 1: Loop chalaye
 for item in user:
     # Step 2: Bina soche samjhe add karein
     # Set duplicate ko khud hi rok dega
