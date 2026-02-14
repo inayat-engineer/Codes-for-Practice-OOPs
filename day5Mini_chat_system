@@ -1,0 +1,95 @@
+from datetime import datetime
+
+# USER IDENTITY 
+class User:
+    """Class to represent a user in the chat system"""
+    
+    def __init__(self, user_id, username):
+        self.user_id = user_id
+        self.username = username
+    
+    def __str__(self):
+        return self.username # User object ko print karne par uska naam dikhayega
+
+
+# MESSAGE STRUCTURE 
+class Message:
+    """Class to represent a message in the chat system"""
+    
+    def __init__(self, sender, content):
+        self.sender = sender
+        self.content = content
+        # Automatic current time generate karta hai format: YYYY-MM-DD HH:MM:SS
+        self.timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    def __str__(self):
+        # Message kaise display hoga: [Time] Name: Text
+        return f"[{self.timestamp}] {self.sender}: {self.content}"
+
+
+# CHAT ENGINE 
+class ChatRoom:
+    """Class to represent a chat room"""
+    
+    def __init__(self, room_id, room_name):
+        self.room_id = room_id
+        self.room_name = room_name
+        self.users = []    # List: Kitne users room mein hain
+        self.messages = [] # List: Purani saari chats yahan store hongi
+    
+    def add_user(self, user):
+        """User joins the chat room"""
+        if user not in self.users:
+            self.users.append(user)
+            # System message generate karke history mein add karna
+            self.messages.append(Message("SYSTEM", f"{user.username} has joined"))
+            print(f"{user.username} joined {self.room_name}")
+        else:
+            print(f"{user.username} is already here")
+    
+    def remove_user(self, user):
+        """User leaves the chat room"""
+        if user in self.users:
+            self.users.remove(user)
+            self.messages.append(Message("SYSTEM", f"{user.username} has left"))
+            print(f"{user.username} left {self.room_name}")
+    
+    def send_message(self, user, content):
+        """Send a message from a user to the chat room"""
+        # Security check: Sirf room ke users message bhej saken
+        if user in self.users:
+            message = Message(user.username, content)
+            self.messages.append(message) # Chat record mein message save
+            print(f"Message sent by {user.username}")
+        else:
+            print(f"Access Denied: {user.username} is not in this room.")
+    
+    def view_chat_history(self):
+        """Display chat history of the room"""
+        if not self.messages:
+            print(f"Empty chat.")
+            return
+        
+        print(f"\n--- History: {self.room_name} ---")
+        for message in self.messages:
+            print(message) # Message.__str__ call hoga
+        print("--- End ---\n")
+    
+    def get_active_users(self):
+        """Get list of active users in the chat room"""
+        return [user.username for user in self.users]
+
+
+#  EXECUTION 
+if __name__ == "__main__":
+    # 1. Naye users banana
+    u1, u2 = User(1, "Inayat"), User(2, "Danish")
+    
+    # 2. Room set up karna
+    room = ChatRoom(101, "Python Group")
+    
+    # 3. Actions
+    room.add_user(u1)
+    room.add_user(u2)
+    room.send_message(u1, "Assalam-o-Alaikum!")
+    room.view_chat_history()
